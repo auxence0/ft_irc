@@ -12,21 +12,23 @@ void	cmd_pass(server &serv, Client &client, Message const &msg) {
 
 /// @brief Changer le nickname si il n'est pas utilise
 void	cmd_nick(server &serv, Client &client, Message const &msg) {
-	std::istringstream	iss(msg.substr(4));
-	std::string			nickname;
+	if (msg.para.size() != 1)
+		return ;
 
-	iss >> std::ws;
-	std::getline(iss, nickname);
-	nickname = ircTolower(nickname);
-	bool	has_nickname = false;
-	for (size_t i = 1; i < pollfds.size(); ++i) {
-		if (clients[i].getNickname() == nickname) {
+	std::string								nickname = ircTolower(msg.para[0]);
+	bool									has_nickname = false;
+	const std::map<int, Client>&			clients = serv.getClients();
+	std::map<int, Client>::const_iterator	it = clients.begin();
+
+	while (it != clients.end()) {
+		if (ircTolower(it->second.getNickname()) == nickname) {
 			has_nickname = true;
 			break ;
 		}
+		++it;
 	}
 	if (has_nickname == false)
-		client.setNickname(nickname);
+		client.setNickname(msg.para[0]);
 	else
 		std::cerr << "Error: nickname already taken\n";
 }
