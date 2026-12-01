@@ -128,6 +128,58 @@ Client    *server::getClientNickname(std::string const &nickName) {
     return NULL;
 }
 
+Channel    *server::getChannel(std::string const &channelName) {
+    std::map<std::string, Channel*>::iterator it = this->channels_.find(ircTolower(channelName));
+    if (it == this->channels_.end())
+        return NULL;
+    return it->second;
+}
+
+std::map<std::string, Channel*> const &server::getChannels() const {
+    return this->channels_;
+}
+
+void    server::quitAllChannel(Client *client) {
+    if (!client)
+        return;
+    std::map<std::string, Channel*>::iterator it = channels_.begin();
+    while(it != channels_.end()) {
+        std::map<std::string, Channel*>::iterator tmp = it;
+        it++;
+        if (tmp->second->isMember(client)) {
+            tmp->second->removeMember(client);
+            if (tmp->second->isEmpty())
+                this->removeChannel(tmp->first);
+        }
+    }
+}
+
+Channel    *server::createChannel(std::string const &channelName) {
+    if (!this->getChannel(channelName)) {
+        Channel    *newChannel = new Channel(channelName);
+        channels_[ircTolower(channelName)] = newChannel;
+        return newChannel;
+    }
+    return NULL;
+}
+
+void    server::removeChannel(std::string const &channelName) {
+    std::map<std::string, Channel*>::iterator it = channels_.find(ircTolower(channelName));
+    if (it == channels_.end())
+        return;
+    delete it->second;
+    channels_.erase(it);
+}
+
+Client    *server::getClientNickname(std::string const &nickName) {    
+    if (nickName.empty())
+        return NULL;
+    for(std::map<int, Client>::iterator    it = clients.begin(); it != clients.end(); it++)
+        if (ircTolower(it->second.getNickname()) == ircTolower(nickName))
+            return &it->second;
+    return NULL;
+}
+
 /// @brief Sert a lire les donnees entree et les recuperer via le socket voulu
 void	server::readData(Client& client) {
 	char	read_buffer[100];
