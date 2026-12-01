@@ -83,6 +83,10 @@ std::map<std::string, Channel*> const &server::getChannels() const {
     return this->channels_;
 }
 
+const	std::string&	server::getPassword() {
+	return password_;
+}
+
 void    server::quitAllChannel(Client *client) {
     if (!client)
         return;
