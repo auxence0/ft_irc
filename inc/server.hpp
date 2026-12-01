@@ -4,9 +4,13 @@
 # include <iostream>
 # include <map>
 # include <sstream>
+# include <poll.h>
+# include <sys/socket.h>
+# include <netinet/in.h>
 # include "../inc/Client.hpp"
 # include "../inc/Channel.hpp"
 # include "../inc/Utils.hpp"
+# include "../inc/Command.hpp"
 
 class Channel;
 class Client;
@@ -17,11 +21,12 @@ class	server {
 		~server();
 		void	run();
 		std::map<std::string, Channel*> const	&getChannels() const;
-		Channel	*getChannel(std::string const &channelName);
-		void	quitAllChannel(Client *client);
-		Channel    *createChannel(std::string const &channelName);
-        void    removeChannel(std::string const &channelName);
-        Client    *getClientNickname(std::string const &nickName);
+		Channel*			getChannel(std::string const &channelName);
+		void				quitAllChannel(Client *client);
+		Channel*			createChannel(std::string const &channelName);
+		void				removeChannel(std::string const &channelName);
+		Client*				getClientNickname(std::string const &nickName);
+		const std::string&	getPassword();
 
 	private:
 		server( const server& obj );
@@ -29,6 +34,7 @@ class	server {
 		server();
 		void		new_client();
 		void		readData(Client& client);
+		void		handleCommand(const std::string& msg, Client& client);
 		int			port_;
 		std::string	password_;
 		int			serverSocket_;
