@@ -69,7 +69,15 @@ void	server::handleCommand(const std::string& msg, Client& client) {
 		else
 			struct_msg.para.push_back(cmd);
 	}
-	dispathCommand(*this, client, struct_msg);		
+	dispathCommand(*this, client, struct_msg);
+}
+
+const std::vector<pollfd>&	server::getPollfds() {
+	return pollfds;
+}
+
+const std::map<int, Client>&	server::getClients() {
+	return clients;
 }
 
 Channel    *server::getChannel(std::string const &channelName) {
