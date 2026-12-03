@@ -2,18 +2,20 @@
 
 /// @brief Verification du mot de passe entre par le client
 void	cmd_pass(server &serv, Client &client, Message const &msg) {
-	if (client.hasPass() == true)
-		return ;
+	if (client.hasPass() == true || client.isRegistered())
+		return client.enqueue(ERR_ALREADYREGISTERED(client.getNickname()));
 	if (msg.para.size() != 1)
-		return ;
+		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 	if (msg.para[0] == serv.getPassword())
 		client.setPass(true);
+	else
+		client.enqueue(ERR_PASSWDMISMATCH(client.getNickname()));
 }
 
 /// @brief Changer le nickname si il n'est pas utilise
 void	cmd_nick(server &serv, Client &client, Message const &msg) {
 	if (msg.para.size() != 1)
-		return ;
+		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 
 	std::string								nickname = ircTolower(msg.para[0]);
 	bool									has_nickname = false;
@@ -30,10 +32,18 @@ void	cmd_nick(server &serv, Client &client, Message const &msg) {
 	if (has_nickname == false)
 		client.setNickname(msg.para[0]);
 	else
-		std::cerr << "Error: nickname already taken\n";
+		client.enqueue(ERR_NICKNAMEINUSE(client.getNickname(), msg.para[0]));
 }
 
 
-void	cmd_user(server &serv, Client &client, Message const &msg);
+void	cmd_user(server &serv, Client &client, Message const &msg) {
+	if (client.isRegistered())
+		return client.enqueue(ERR_ALREADYREGISTERED(client.getNickname()));
+	if (msg.para.size() < 4)
+		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+	client.setUsername(msg.para[0]);
+	client.setRealname(msg.para[3]);
+}
+
 void	cmd_cap(server &serv, Client &client, Message const &msg);
 void	cmd_quit(server &serv, Client &client, Message const &msg);
