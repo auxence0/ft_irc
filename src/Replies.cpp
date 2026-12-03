@@ -1,5 +1,5 @@
 #include "../inc/Replies.hpp"
-#include <string>
+#include "../inc/Utils.hpp"
 
 static	std::string	name(std::string const &nickname) {
 	if (nickname.empty())
@@ -22,6 +22,18 @@ std::string	RPL_CREATED(std::string const &nickname, std::string const &date) {
 
 std::string	RPL_MYINFO(std::string const &nickname) {
 	return ":ircserv 004 " + name(nickname) + " ircserv 1.0 - itkol";
+}
+
+std::string	RPL_LISTSTART(std::string const &nickname) {
+	return ":ircserv 321 " + name(nickname) + " Channel :Users Name";
+}
+
+std::string	RPL_LIST(std::string const &nickname, std::string const &channel, size_t nbMembers, std::string const &topic) {
+	return ":ircserv 322 " + name(nickname) + " " + channel + " " + toString(nbMembers) + " :" + topic;
+}
+
+std::string	RPL_LISTEND(std::string const &nickname) {
+	return ":ircserv 323 " + name(nickname) + " :End of /LIST";
 }
 
 std::string	RPL_CHANNELMODEIS(std::string const &nickname, std::string const &channel, std::string const &modes) {

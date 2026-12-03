@@ -7,7 +7,10 @@ std::string	RPL_YOURHOST(std::string const &nickname); //002
 std::string	RPL_CREATED(std::string const &nickname, std::string const &date); //003
 std::string	RPL_MYINFO(std::string const &nickname); // 004
 
-std::string	RPL_CHANNELMODEIS(std::string const &mickname, std::string const &channel, std::string const &modes); //324
+std::string RPL_LISTSTART(std::string const &nickname); //321
+std::string RPL_LIST(std::string const &nickname, std::string const &channel, size_t nbMembers, std::string const & topic); //322
+std::string RPL_LISTEND(std::string const &nickname); //323
+std::string	RPL_CHANNELMODEIS(std::string const &nickname, std::string const &channel, std::string const &modes); //324
 std::string	RPL_NOTOPIC(std::string const &nickname, std::string const &channel); //331
 std::string	RPL_TOPIC(std::string const &nickname, std::string const &channel, std::string const &topic); //332
 std::string	RPL_INVITING(std::string const &nickname, std::string const &target, std::string const &channel); //341
