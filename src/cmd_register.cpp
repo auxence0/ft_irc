@@ -2,7 +2,7 @@
 
 /// @brief Verification du mot de passe entre par le client
 void	cmd_pass(server &serv, Client &client, Message const &msg) {
-	if (client.hasPass() == true || client.isRegistered())
+	if (client.hasPass() || client.isRegistered())
 		return client.enqueue(ERR_ALREADYREGISTERED(client.getNickname()));
 	if (msg.para.size() != 1)
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
@@ -10,6 +10,7 @@ void	cmd_pass(server &serv, Client &client, Message const &msg) {
 		client.setPass(true);
 	else
 		client.enqueue(ERR_PASSWDMISMATCH(client.getNickname()));
+	client.checkRegistered();
 }
 
 /// @brief Changer le nickname si il n'est pas utilise
@@ -33,6 +34,8 @@ void	cmd_nick(server &serv, Client &client, Message const &msg) {
 		client.setNickname(msg.para[0]);
 	else
 		client.enqueue(ERR_NICKNAMEINUSE(client.getNickname(), msg.para[0]));
+	if (!client.isRegistered())
+		client.checkRegistered();
 }
 
 
@@ -43,7 +46,12 @@ void	cmd_user(server &serv, Client &client, Message const &msg) {
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 	client.setUsername(msg.para[0]);
 	client.setRealname(msg.para[3]);
+	client.checkRegistered();
 }
 
-void	cmd_cap(server &serv, Client &client, Message const &msg);
+void	cmd_cap(server &serv, Client &client, Message const &msg) {
+	
+}
+
+
 void	cmd_quit(server &serv, Client &client, Message const &msg);

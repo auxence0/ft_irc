@@ -1,4 +1,5 @@
 # include "../inc/Client.hpp"
+# include "../inc/Replies.hpp"
 
 Client::Client(int fd, const std::string& address): fd_(fd), address_(address) {
 	hasPass_ = false;
@@ -40,10 +41,6 @@ void	Client::setRealname(const std::string& realname) {
 	realName_ = realname;
 }
 
-void	Client::setRegistered(bool status) {
-	isRegistered_ = status;
-}
-
 const std::string&	Client::getRealname() const {
 	return realName_;
 }
@@ -54,4 +51,11 @@ const std::string&	Client::getNickname() const {
 
 void	Client::enqueue(const std::string& line) {
 	exitBuffer_.append(line + "\r\n");
+}
+
+void	Client::checkRegistered() {
+	if (!isRegistered_ && !nickName_.empty() && hasPass_ && !userName_.empty() && !realName_.empty()) {
+		isRegistered_ = true;
+		enqueue(RPL_WELCOME(nickName_, nickName_ + "[!" + userName_ + "@" + address_ + "]"));
+	}
 }

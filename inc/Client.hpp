@@ -21,9 +21,9 @@
 		void				setUsername(const std::string& username);
 		void				setRealname(const std::string& realname);
 		void				setPass(bool status);
-		void				setRegistered(bool status);
 		void				enqueue(const std::string& line);
 		void				requestDisconnect(const std::string& quitMsg);
+		void				checkRegistered();
 
 		std::string&		getEntryBuffer();
 		std::string&		getExitBuffer();
