@@ -27,6 +27,8 @@ class	server {
 		void				removeChannel(std::string const &channelName);
 		Client*				getClientNickname(std::string const &nickName);
 		const std::string&	getPassword();
+		const std::vector<pollfd>&		getPollfds();
+		const std::map<int, Client>&	getClients();
 
 	private:
 		server( const server& obj );

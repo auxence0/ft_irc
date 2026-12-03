@@ -20,6 +20,10 @@ bool	Client::hasPass() const {
 	return hasPass_;
 }
 
+bool	Client::isRegistered() const {
+	return isRegistered_;
+}
+
 void	Client::setPass(bool status) {
 	hasPass_ = status;
 }
@@ -28,6 +32,26 @@ void	Client::setNickname(const std::string& nickname) {
 	nickName_ = nickname;
 }
 
+void	Client::setUsername(const std::string& username) {
+	userName_ = username;
+}
+
+void	Client::setRealname(const std::string& realname) {
+	realName_ = realname;
+}
+
+void	Client::setRegistered(bool status) {
+	isRegistered_ = status;
+}
+
+const std::string&	Client::getRealname() const {
+	return realName_;
+}
+
 const std::string&	Client::getNickname() const {
 	return nickName_;
+}
+
+void	Client::enqueue(const std::string& line) {
+	exitBuffer_.append(line + "\r\n");
 }
