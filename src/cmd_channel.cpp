@@ -19,7 +19,21 @@ void	broadcast(std::string const &msg, Channel *channel, Client *client) {
 			continue;
 		(*itMember)->enqueue(msg);
 	}
-}	
+}
+
+std::string	stringMembers(Channel *channel) {
+	std::string	allMembers;
+	if (!channel)
+		return std::string();
+	for (std::set<Client*>::const_iterator it = channel->getMembers().begin(); it != channel->getMembers().end(); it++) {
+		if (!allMembers.empty())
+			allMembers += " ";
+		if (channel->isOperator(*it))
+			allMembers += "@";
+		allMembers += (*it)->getNickname();
+	}
+	return allMembers;
+}
 
 void	cmd_join(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty()) {
@@ -78,16 +92,7 @@ void	cmd_join(server &serv, Client &client, Message const &msg) {
 		broadcast(message, currentChannel, NULL);
 		if (!currentChannel->getTopic().empty())
 			client.enqueue(RPL_TOPIC(client.getNickname(), currentChannel->getName(),currentChannel->getTopic()));
-		std::string	allMembers;
-		std::set<Client*>::const_iterator itMember = currentChannel->getMembers().begin(); 
-		while (itMember != currentChannel->getMembers().end()) {
-			if (!allMembers.empty())
-				allMembers += " ";
-			if (currentChannel->isOperator(*itMember))
-				allMembers += "@";
-			allMembers += (*itMember)->getNickname();
-			itMember++;
-		}
+		std::string	allMembers = stringMembers(currentChannel);
 		client.enqueue(RPL_NAMREPLY(client.getNickname(), currentChannel->getName(), allMembers));
 		client.enqueue(RPL_ENDOFNAMES(client.getNickname(), currentChannel->getName()));
 	}
@@ -154,9 +159,38 @@ void	cmd_topic(server &serv, Client &client, Message const &msg) {
 }
 
 void	cmd_names(server &serv, Client &client, Message const &msg) {
-
+	if (msg.para.empty()) {
+		for(std::map<std::string, Channel*>::const_iterator it = serv.getChannels().begin(); it != serv.getChannels().end(); it++)
+			client.enqueue(RPL_NAMREPLY(client.getNickname(), it->second->getName(), stringMembers(it->second)));
+		client.enqueue(RPL_ENDOFNAMES(client.getNickname(), "*"));
+	}
+	else {
+		std::vector<std::string>	channel = split(msg.para[0], ',');
+		for(size_t i = 0; i < channel.size(); i++) {
+			std::string	nameChannel = channel[i];
+			Channel	*currentChannel = serv.getChannel(channel[i]);
+			if (currentChannel) {
+				client.enqueue(RPL_NAMREPLY(client.getNickname(), currentChannel->getName(), stringMembers(currentChannel)));
+				nameChannel = currentChannel->getName();
+			}
+			client.enqueue(RPL_ENDOFNAMES(client.getNickname(),nameChannel));
+		}
+	}
 }
 
 void	cmd_list(server &serv, Client &client, Message const &msg) {
-
+	client.enqueue(RPL_LISTSTART(client.getNickname()));
+	if (msg.para.empty()) {
+		for(std::map<std::string, Channel*>::const_iterator it = serv.getChannels().begin(); it != serv.getChannels().end(); it++)
+			client.enqueue(RPL_LIST(client.getNickname(), it->second->getName(), it->second->getMembers().size(), it->second->getTopic()));
+	}
+	else {
+		std::vector<std::string>	channel = split(msg.para[0], ',');
+		for(size_t i = 0; i < channel.size(); i++) {
+			Channel	*currentChannel = serv.getChannel(channel[i]);
+			if (currentChannel)
+				client.enqueue(RPL_LIST(client.getNickname(), currentChannel->getName(), currentChannel->getMembers().size(), currentChannel->getTopic()));
+		}
+	}
+	client.enqueue(RPL_LISTEND(client.getNickname()));
 }
