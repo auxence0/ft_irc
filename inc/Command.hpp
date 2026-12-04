@@ -22,7 +22,7 @@ struct Message
 
 typedef	void	(*CommandHandler)(server&, Client&, const Message&);
 
-
+void	broadcast(std::string const &msg, Channel *channel, Client *client);
 void	dispathCommand(server &serv, Client &client, Message &msg);
 
 void	cmd_join(server &serv, Client &client, Message const &msg);
