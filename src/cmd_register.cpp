@@ -53,17 +53,30 @@ void	cmd_cap(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty() || (msg.para.size() == 1 && msg.para[0] == "REQ"))
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 
+	std::string	para_1;
+	std::string	nickname;
+	msg.para.size() > 1 ? para_1 = msg.para[1] : para_1;
+	client.getNickname() != "" ? nickname = client.getNickname() : nickname = "*";
+
 	if (msg.para[0] == "LS") {
-		if (client.getNickname() != "")
-			client.enqueue(":server CAP " + client.getNickname() + " LS:");
-		client.enqueue(":server CAP * LS:");
+		client.enqueue(":server CAP " + nickname + " LS:");
 		client.setCapNegotiate(true);
+	}
+	else if (msg.para[0] == "LIST") {
+		client.enqueue(":server CAP " + nickname + " LIST:");
+	}
+	else if (msg.para[0] == "REQ") {
+		client.enqueue(":server CAP " + nickname + " NACK :" + para_1);
 	}
 	else if (msg.para[0] == "END") {
 		client.setCapNegotiate(false);
 		client.checkRegistered();
 	}
+	else
+		return client.enqueue(ERR_INVALIDCAPCMD(client.getNickname(), msg.para[0]));
 }
 
 
-void	cmd_quit(server &serv, Client &client, Message const &msg);
+void	cmd_quit(server &serv, Client &client, Message const &msg) {
+	
+}
