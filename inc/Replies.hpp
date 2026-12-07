@@ -20,6 +20,7 @@ std::string	RPL_ENDOFNAMES(std::string const &nickname, std::string const &chann
 std::string	ERR_NOSUCHNICK(std::string const &nickname, std::string const &target); //401
 std::string	ERR_NOSUCHCHANNEL(std::string const &nickname,std::string const &channel); //403
 std::string	ERR_CANNOTSENDTOCHAN(std::string const &nickname, std::string const &channel); //404
+std::string	ERR_INVALIDCAPCMD(std::string const &nickname, std::string const &cmd); //410
 std::string	ERR_NORECIPIENT(std::string const &nickname, std::string const &command); //411
 std::string	ERR_NOTEXTTOSEND(std::string const &nickname); //412
 std::string	ERR_UNKNOWNCOMMAND(std::string const &nickname, std::string const &command); //421
@@ -38,4 +39,5 @@ std::string	ERR_UNKNOWNMODE(std::string const &nickname, std::string const &mode
 std::string	ERR_INVITEONLYCHAN(std::string const &nickname, std::string const &channel); //473
 std::string	ERR_BADCHANNELKEY(std::string const &nickname, std::string const &channel); //475
 std::string	ERR_CHANOPRIVSNEEDED(std::string const &nickname, std::string const &channel); //482
+std::string	ERR_USERSDONTMATCH(std::string const &nickname); //502
 

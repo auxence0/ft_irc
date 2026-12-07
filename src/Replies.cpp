@@ -72,6 +72,10 @@ std::string	ERR_CANNOTSENDTOCHAN(std::string const &nickname, std::string const 
 	return ":ircserv 404 " + name(nickname) + " " + channel + " :Cannot send to channel";
 }
 
+std::string	ERR_INVALIDCAPCMD(std::string const &nickname, std::string const &cmd) {
+	return ":ircserv 410 " + name(nickname) + " " + cmd + " :Invalid CAP command";
+}
+
 std::string	ERR_NORECIPIENT(std::string const &nickname, std::string const &command) {
 	return ":ircserv 411 " + name(nickname) + " :No recipient given (" + command + ")";
 }
@@ -143,4 +147,8 @@ std::string	ERR_BADCHANNELKEY(std::string const &nickname, std::string const &ch
 
 std::string	ERR_CHANOPRIVSNEEDED(std::string const &nickname, std::string const &channel) {
 	return ":ircserv 482 " + name(nickname) + " " + channel + " :You're not channel operator";
+}
+
+std::string	ERR_USERSDONTMATCH(std::string const &nickname) {
+	return ":ircserv 502 " + name(nickname) + " :Cant change mode for other users";
 }
