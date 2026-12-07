@@ -50,7 +50,19 @@ void	cmd_user(server &serv, Client &client, Message const &msg) {
 }
 
 void	cmd_cap(server &serv, Client &client, Message const &msg) {
-	
+	if (msg.para.empty() || (msg.para.size() == 1 && msg.para[0] == "REQ"))
+		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+
+	if (msg.para[0] == "LS") {
+		if (client.getNickname() != "")
+			client.enqueue(":server CAP " + client.getNickname() + " LS:");
+		client.enqueue(":server CAP * LS:");
+		client.setCapNegotiate(true);
+	}
+	else if (msg.para[0] == "END") {
+		client.setCapNegotiate(false);
+		client.checkRegistered();
+	}
 }
 
 

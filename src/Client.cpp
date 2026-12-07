@@ -4,8 +4,10 @@
 Client::Client(int fd, const std::string& address): fd_(fd), address_(address) {
 	hasPass_ = false;
 	toDisconnect_ = false;
+	isRegistered_ = false;
+	capNegotiate_ = false;
 }
-Client::Client(Client const &obj): fd_(obj.fd_), nickName_(obj.nickName_), userName_(obj.userName_), address_(obj.address_), hasPass_(obj.hasPass_), entryBuffer_(obj.entryBuffer_), exitBuffer_(obj.exitBuffer_), toDisconnect_(obj.toDisconnect_),quitMsg_(obj.quitMsg_) {}
+Client::Client(Client const &obj): fd_(obj.fd_), nickName_(obj.nickName_), userName_(obj.userName_), realName_(obj.realName_), address_(obj.address_), hasPass_(obj.hasPass_), entryBuffer_(obj.entryBuffer_), exitBuffer_(obj.exitBuffer_), toDisconnect_(obj.toDisconnect_),quitMsg_(obj.quitMsg_), isRegistered_(obj.isRegistered_),  capNegotiate_(obj.capNegotiate_){}
 
 Client::~Client() {}
 
@@ -54,7 +56,7 @@ void	Client::enqueue(const std::string& line) {
 }
 
 void	Client::checkRegistered() {
-	if (!isRegistered_ && !nickName_.empty() && hasPass_ && !userName_.empty() && !realName_.empty()) {
+	if (!isRegistered_ && !capNegotiate_ && !nickName_.empty() && hasPass_ && !userName_.empty() && !realName_.empty()) {
 		isRegistered_ = true;
 		enqueue(RPL_WELCOME(nickName_, nickName_ + "[!" + userName_ + "@" + address_ + "]"));
 	}

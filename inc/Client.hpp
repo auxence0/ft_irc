@@ -21,6 +21,7 @@
 		void				setUsername(const std::string& username);
 		void				setRealname(const std::string& realname);
 		void				setPass(bool status);
+		void				setCapNegotiate(bool status);
 		void				enqueue(const std::string& line);
 		void				requestDisconnect(const std::string& quitMsg);
 		void				checkRegistered();
@@ -36,12 +37,13 @@
 		std::string	userName_;
 		std::string	realName_;
 		std::string	address_;
-		bool		hasPass_;
-		bool		isRegistered_;
 		std::string	entryBuffer_;
 		std::string	exitBuffer_;
-		bool		toDisconnect_;
 		std::string	quitMsg_;
+		bool		isRegistered_;
+		bool		toDisconnect_;
+		bool		hasPass_;
+		bool		capNegotiate_;
 
 		Client();
 		Client	&operator=(Client const &rhs);
