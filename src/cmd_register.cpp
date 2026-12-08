@@ -78,5 +78,9 @@ void	cmd_cap(server &serv, Client &client, Message const &msg) {
 
 
 void	cmd_quit(server &serv, Client &client, Message const &msg) {
-	
+	if (msg.para.empty())
+		client.setQuitMsg("Client Quit");
+	else
+		client.setQuitMsg(msg.para[0]);
+	client.setToDisconnect(true);
 }
