@@ -4,6 +4,7 @@
 #include <vector>
 #include <map>
 #include <iostream>
+#include <sstream>
 
 #include "server.hpp"
 #include "Client.hpp"
