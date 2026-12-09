@@ -8,6 +8,7 @@ SRC_DIR = src
 OBJ_DIR = obj
 
 SRC = 	src/Channel.cpp\
+		src/Client.cpp \
 		src/cmd_channel.cpp\
 		src/cmd_message.cpp\
 		src/cmd_oper.cpp\
