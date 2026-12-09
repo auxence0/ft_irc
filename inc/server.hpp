@@ -21,26 +21,28 @@ class	server {
 		~server();
 		void	run();
 		std::map<std::string, Channel*> const	&getChannels() const;
-		Channel*			getChannel(std::string const &channelName);
-		void				quitAllChannel(Client *client);
-		Channel*			createChannel(std::string const &channelName);
-		void				removeChannel(std::string const &channelName);
-		Client*				getClientNickname(std::string const &nickName);
-		const std::string&	getPassword();
-		const std::vector<pollfd>&		getPollfds();
-		const std::map<int, Client>&	getClients();
+		Channel*								getChannel(std::string const &channelName);
+		void									quitAllChannel(Client *client);
+		Channel*								createChannel(std::string const &channelName);
+		void									removeChannel(std::string const &channelName);
+		Client*									getClientNickname(std::string const &nickName);
+		const std::string&						getPassword();
+		const std::vector<pollfd>&				getPollfds();
+		const std::map<int, Client>&			getClients();
+		void									disconnectClient();
 
-	private:
+		private:
 		server( const server& obj );
 		server&	operator=( const server& rhs );
 		server();
-		void		new_client();
-		void		readData(Client& client);
-		void		handleCommand(const std::string& msg, Client& client);
-		int			port_;
-		std::string	password_;
-		int			serverSocket_;
-		std::vector<pollfd>		pollfds;
-		std::map<int, Client>	clients;
-        std::map<std::string, Channel*>    channels_;
+		void							new_client();
+		void							readData(Client& client);
+		void							handleCommand(const std::string& msg, Client& client);
+		int								port_;
+		std::string						password_;
+		int								serverSocket_;
+		std::vector<pollfd>				pollfds_;
+		std::map<int, Client>			clients_;
+        std::map<std::string, Channel*>	channels_;
+		std::set<int>					fd_toDisconnect_;	
 };

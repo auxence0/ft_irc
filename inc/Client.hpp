@@ -11,6 +11,7 @@
 		int					getFD() const;
 		bool				isRegistered() const;
 		bool				hasPass() const;
+		bool				isToDisconnect() const;
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
 		const std::string&	getRealname() const;
@@ -20,15 +21,17 @@
 		void				setNickname(const std::string& nickname);
 		void				setUsername(const std::string& username);
 		void				setRealname(const std::string& realname);
+		void				setQuitMsg(const std::string& msg);
 		void				setPass(bool status);
 		void				setCapNegotiate(bool status);
+		void				setToDisconnect(bool status);
 		void				enqueue(const std::string& line);
 		void				requestDisconnect(const std::string& quitMsg);
 		void				checkRegistered();
+		void				disconnectClient();
 
 		std::string&		getEntryBuffer();
 		std::string&		getExitBuffer();
-		bool				isToDisconnect() const;
 		const std::string&	getQuitMsg() const;
 
 	private:

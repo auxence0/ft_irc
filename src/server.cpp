@@ -23,7 +23,7 @@ server::server(int port, const std::string& password): port_(port), password_(pa
 	servpoll.fd = serverSocket_;
 	servpoll.events = POLLIN;
 	servpoll.revents = 0;
-	pollfds.push_back(servpoll);
+	pollfds_.push_back(servpoll);
 }
 
 server::~server() {}
@@ -41,8 +41,8 @@ void	server::new_client() {
 		std::cerr << "Error: accept()\n";
 		return ;
 	}
-	pollfds.push_back(new_client);
-	clients.insert(std::pair<int, Client>(new_client.fd, Client(new_client.fd, "")));
+	pollfds_.push_back(new_client);
+	clients_.insert(std::pair<int, Client>(new_client.fd, Client(new_client.fd, "")));
 }
 
 /// @brief Parse une ligne IRC et transmet la commande au dispatcher
@@ -73,11 +73,11 @@ void	server::handleCommand(const std::string& msg, Client& client) {
 }
 
 const std::vector<pollfd>&	server::getPollfds() {
-	return pollfds;
+	return pollfds_;
 }
 
 const std::map<int, Client>&	server::getClients() {
-	return clients;
+	return clients_;
 }
 
 Channel    *server::getChannel(std::string const &channelName) {
@@ -130,7 +130,7 @@ void    server::removeChannel(std::string const &channelName) {
 Client    *server::getClientNickname(std::string const &nickName) {    
     if (nickName.empty())
         return NULL;
-    for(std::map<int, Client>::iterator    it = clients.begin(); it != clients.end(); it++)
+    for(std::map<int, Client>::iterator    it = clients_.begin(); it != clients_.end(); it++)
         if (ircTolower(it->second.getNickname()) == ircTolower(nickName))
             return &it->second;
     return NULL;
@@ -182,10 +182,18 @@ void    server::removeChannel(std::string const &channelName) {
 Client    *server::getClientNickname(std::string const &nickName) {    
     if (nickName.empty())
         return NULL;
-    for(std::map<int, Client>::iterator    it = clients.begin(); it != clients.end(); it++)
+    for(std::map<int, Client>::iterator    it = clients_.begin(); it != clients_.end(); it++)
         if (ircTolower(it->second.getNickname()) == ircTolower(nickName))
             return &it->second;
     return NULL;
+}
+
+void	server::disconnectClient() {
+	std::set<Client*>	notice_client;
+
+	for (std::set<int>::iterator it = fd_toDisconnect_.begin(); it != fd_toDisconnect_.end(); ++it) {
+		if (*it)
+	}
 }
 
 /// @brief Sert a lire les donnees entree et les recuperer via le socket voulu
@@ -201,7 +209,7 @@ void	server::readData(Client& client) {
 	if (bytes_read > 0)
 		new_buffer.append(read_buffer, bytes_read);
 	size_t	find_end_cmd(0);
-	while (1) {
+	while (!client.isToDisconnect()) {
 		find_end_cmd = new_buffer.find("\r\n");
 		if (find_end_cmd == std::string::npos)
 			return ;
@@ -213,18 +221,27 @@ void	server::readData(Client& client) {
 /// @brief boucle principal en attente de donnees par poll()
 void	server::run() {
 	std::map<int, Client>::iterator it;
+
 	while (1) {
-		poll(&pollfds[0], pollfds.size(), 0);
-		if (pollfds[0].revents & POLLIN)
+		poll(&pollfds_[0], pollfds_.size(), -1);
+		if (pollfds_[0].revents & POLLIN)
 			new_client();
-		for (size_t i = 1; i < pollfds.size(); ++i) {
-			if (pollfds[i].revents & POLLIN) {
-				it = clients.find(pollfds[i].fd);
-				if (it != clients.end()) {
-				std::cout << "test\n";
-					readData(it->second);
-				}
+		
+		for (size_t i = 1; i < pollfds_.size(); ++i) {
+			it = clients_.find(pollfds_[i].fd);
+			if (it == clients_.end())
+				continue;
+			if (pollfds_[i].revents & POLLIN)
+				readData(it->second);
+			if (it->second.isToDisconnect()) {
+				fd_toDisconnect_.insert(it->first);
+				continue;
 			}
+		}
+
+		if (!fd_toDisconnect_.empty()) {
+			disconnectClient();
+			fd_toDisconnect_.clear();
 		}
 	}
 }

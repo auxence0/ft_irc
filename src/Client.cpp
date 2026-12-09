@@ -27,6 +27,10 @@ bool	Client::isRegistered() const {
 	return isRegistered_;
 }
 
+bool	Client::isToDisconnect() const {
+	return toDisconnect_;
+}
+
 void	Client::setPass(bool status) {
 	hasPass_ = status;
 }
@@ -41,6 +45,10 @@ void	Client::setUsername(const std::string& username) {
 
 void	Client::setRealname(const std::string& realname) {
 	realName_ = realname;
+}
+
+void	Client::setToDisconnect(bool status) {
+	toDisconnect_ = status;
 }
 
 const std::string&	Client::getRealname() const {
