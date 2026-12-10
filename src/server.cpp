@@ -136,63 +136,46 @@ Client    *server::getClientNickname(std::string const &nickName) {
     return NULL;
 }
 
-Channel    *server::getChannel(std::string const &channelName) {
-    std::map<std::string, Channel*>::iterator it = this->channels_.find(ircTolower(channelName));
-    if (it == this->channels_.end())
-        return NULL;
-    return it->second;
-}
-
-std::map<std::string, Channel*> const &server::getChannels() const {
-    return this->channels_;
-}
-
-void    server::quitAllChannel(Client *client) {
-    if (!client)
-        return;
-    std::map<std::string, Channel*>::iterator it = channels_.begin();
-    while(it != channels_.end()) {
-        std::map<std::string, Channel*>::iterator tmp = it;
-        it++;
-        if (tmp->second->isMember(client)) {
-            tmp->second->removeMember(client);
-            if (tmp->second->isEmpty())
-                this->removeChannel(tmp->first);
-        }
-    }
-}
-
-Channel    *server::createChannel(std::string const &channelName) {
-    if (!this->getChannel(channelName)) {
-        Channel    *newChannel = new Channel(channelName);
-        channels_[ircTolower(channelName)] = newChannel;
-        return newChannel;
-    }
-    return NULL;
-}
-
-void    server::removeChannel(std::string const &channelName) {
-    std::map<std::string, Channel*>::iterator it = channels_.find(ircTolower(channelName));
-    if (it == channels_.end())
-        return;
-    delete it->second;
-    channels_.erase(it);
-}
-
-Client    *server::getClientNickname(std::string const &nickName) {    
-    if (nickName.empty())
-        return NULL;
-    for(std::map<int, Client>::iterator    it = clients_.begin(); it != clients_.end(); it++)
-        if (ircTolower(it->second.getNickname()) == ircTolower(nickName))
-            return &it->second;
-    return NULL;
-}
-
 void	server::disconnectClient() {
-	std::set<Client*>	notice_client;
 
 	for (std::set<int>::iterator it = fd_toDisconnect_.begin(); it != fd_toDisconnect_.end(); ++it) {
-		if (*it)
+		std::map<int, Client>::iterator find_it = clients_.find(*it);
+
+		if (find_it == clients_.end())
+			continue ;
+
+		Client&	find_client = find_it->second;
+		std::set<Client*>	notice_client;
+
+		for (std::map<std::string, Channel*>::iterator it_channel = channels_.begin(); it_channel != channels_.end();) {
+			const std::set<Client*>	&members = it_channel->second->getMembers();
+			if (members.find(&find_client) != members.end())
+				notice_client.insert(members.begin(), members.end());
+			it_channel->second->removeMember(&find_client);
+			if (it_channel->second->isEmpty()) {
+				std::map<std::string, Channel*>::iterator tmp_it_channe = it_channel++;
+				removeChannel(tmp_it_channe->first);
+			}
+			else
+				it_channel++;
+		}
+		notice_client.erase(&find_client);
+
+		std::string	quit_msg = ":" + find_client.getNickname() + "!" + find_client.getUsername() + "@" + find_client.getAddress() + " QUIT :" + find_client.getQuitMsg();
+		
+		for (std::set<Client*>::iterator it_notice_client = notice_client.begin(); it_notice_client != notice_client.end(); ++it_notice_client) {
+			(*it_notice_client)->enqueue(quit_msg);
+		}
+
+		for (std::vector<pollfd>::iterator it_pollfd = pollfds_.begin(); it_pollfd != pollfds_.end(); ++it_pollfd) {
+			if (it_pollfd->fd == *it) {
+				pollfds_.erase(it_pollfd);
+				break ;
+			}
+		}
+
+		close(find_client.getFD());
+		clients_.erase(find_it);
 	}
 }
 
@@ -205,7 +188,7 @@ void	server::readData(Client& client) {
 		std::cerr << "Error: recv failed()\n";
 		return ;
 	}
-	std::string&	new_buffer = client.getEntryBuffer();
+	std::string	new_buffer = client.getEntryBuffer();
 	if (bytes_read > 0)
 		new_buffer.append(read_buffer, bytes_read);
 	size_t	find_end_cmd(0);
@@ -216,6 +199,10 @@ void	server::readData(Client& client) {
 		handleCommand(new_buffer.substr(0, find_end_cmd), client);
 		new_buffer.erase(0, find_end_cmd + 2);
 	}
+}
+
+void	server::writeData(Client& client) {
+	
 }
 
 /// @brief boucle principal en attente de donnees par poll()
@@ -233,6 +220,8 @@ void	server::run() {
 				continue;
 			if (pollfds_[i].revents & POLLIN)
 				readData(it->second);
+			if (pollfds_[i].revents & POLLOUT)
+
 			if (it->second.isToDisconnect()) {
 				fd_toDisconnect_.insert(it->first);
 				continue;
