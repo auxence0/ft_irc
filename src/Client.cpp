@@ -15,8 +15,28 @@ int	Client::getFD() const{
 	return fd_;
 }
 
-std::string&	Client::getEntryBuffer() {
+const std::string&	Client::getEntryBuffer() {
 	return entryBuffer_;
+}
+
+const std::string&	Client::getExitBuffer() {
+	return exitBuffer_;
+}
+
+const std::string&	Client::getAddress() const {
+	return address_;
+}
+
+const std::string&	Client::getUsername() const {
+	return userName_;
+}
+
+const std::string	Client::getPrefix() const {
+	return nickName_ + "!" + userName_ + "@" + address_;
+}
+
+const std::string&	Client::getQuitMsg() const {
+	return quitMsg_;
 }
 
 bool	Client::hasPass() const {
@@ -49,6 +69,14 @@ void	Client::setRealname(const std::string& realname) {
 
 void	Client::setToDisconnect(bool status) {
 	toDisconnect_ = status;
+}
+
+void	Client::setQuitMsg(const std::string& msg) {
+	quitMsg_ = msg;
+}
+
+void	Client::setCapNegotiate(bool status) {
+	capNegotiate_ = status;
 }
 
 const std::string&	Client::getRealname() const {
