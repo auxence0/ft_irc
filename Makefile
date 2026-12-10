@@ -1,4 +1,5 @@
 NAME = ircsrv 
+BONUS_NAME = ircbot
 
 CXX = c++
 
@@ -8,7 +9,7 @@ SRC_DIR = src
 OBJ_DIR = obj
 
 SRC = 	src/Channel.cpp\
-		src/Client.cpp \
+		src/Client.cpp\
 		src/cmd_channel.cpp\
 		src/cmd_message.cpp\
 		src/cmd_oper.cpp\
@@ -19,12 +20,21 @@ SRC = 	src/Channel.cpp\
 		src/server.cpp\
 		src/Utils.cpp
 
+BONUS_SRC = src/bot.cpp\
+			src/Utils.cpp
+
 OBJ := $(SRC:src/%.cpp=$(OBJ_DIR)/%.o)
+BONUS_OBJ := $(BONUS_SRC:src/%.cpp=$(OBJ_DIR)/%.o)
 
 all : $(NAME)
 
 $(NAME): $(OBJ)
 	$(CXX) $(CFLAGS) $(OBJ) -o $(NAME)
+
+bonus: $(BONUS_NAME)
+
+$(BONUS_NAME): $(BONUS_OBJ)
+	$(CXX) $(CFLAGS) $(BONUS_OBJ) -o $(BONUS_NAME)
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	mkdir -p $(@D)
@@ -34,7 +44,7 @@ clean:
 	rm -rf $(OBJ_DIR)
 
 fclean: clean
-	rm -rf $(NAME)
+	rm -rf $(NAME) $(BONUS_NAME)
 
 re: fclean 
 	make all
