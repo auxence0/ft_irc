@@ -15,11 +15,11 @@ int	Client::getFD() const{
 	return fd_;
 }
 
-const std::string&	Client::getEntryBuffer() {
+std::string&	Client::getEntryBuffer() {
 	return entryBuffer_;
 }
 
-const std::string&	Client::getExitBuffer() {
+std::string&	Client::getExitBuffer() {
 	return exitBuffer_;
 }
 

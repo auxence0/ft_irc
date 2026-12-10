@@ -179,16 +179,33 @@ void	server::disconnectClient() {
 	}
 }
 
+void	server::enablePollOut(int fd) {
+	for (std::vector<pollfd>::iterator it = pollfds_.begin(); it != pollfds_.end(); ++it) {
+		if (it->fd == fd) {
+			it->events |= POLLOUT;
+			break;
+		}
+	}
+}
+
+void	server::disablePollOut(int fd) {
+	for (std::vector<pollfd>::iterator it = pollfds_.begin(); it != pollfds_.end(); ++it) {
+		if (it->fd == fd) {
+			it->events &= ~POLLOUT;
+			break;
+		}
+	}
+}
+
 /// @brief Sert a lire les donnees entree et les recuperer via le socket voulu
 void	server::readData(Client& client) {
 	char	read_buffer[100];
-	ssize_t	bytes_read(0);
-	bytes_read = recv(client.getFD(), read_buffer, 100, 0);
+	ssize_t	bytes_read = recv(client.getFD(), read_buffer, 100, 0);
 	if (bytes_read == -1) {
 		std::cerr << "Error: recv failed()\n";
 		return ;
 	}
-	std::string	new_buffer = client.getEntryBuffer();
+	std::string&	new_buffer = client.getEntryBuffer();
 	if (bytes_read > 0)
 		new_buffer.append(read_buffer, bytes_read);
 	size_t	find_end_cmd(0);
@@ -202,7 +219,18 @@ void	server::readData(Client& client) {
 }
 
 void	server::writeData(Client& client) {
-	
+	std::string&	buffer = client.getExitBuffer();
+	if (buffer.empty()) {
+		disablePollOut(client.getFD());
+		return ;
+	}
+	ssize_t	bytes_send = send(client.getFD(), buffer.c_str(), buffer.size(), 0);
+	if (bytes_send < 1)
+		return ;
+	else
+		buffer.erase(0, bytes_send);
+	if (buffer.empty())
+		disablePollOut(client.getFD());
 }
 
 /// @brief boucle principal en attente de donnees par poll()

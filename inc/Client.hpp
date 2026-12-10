@@ -16,7 +16,7 @@
 		const std::string&	getUsername() const;
 		const std::string&	getRealname() const;
 		const std::string&	getAddress() const;
-		const std::string&	getPrefix() const;
+		const std::string	getPrefix() const;
 		
 		void				setNickname(const std::string& nickname);
 		void				setUsername(const std::string& username);
@@ -28,10 +28,9 @@
 		void				enqueue(const std::string& line);
 		void				requestDisconnect(const std::string& quitMsg);
 		void				checkRegistered();
-		void				disconnectClient();
 
-		std::string&		getEntryBuffer();
 		std::string&		getExitBuffer();
+		std::string&		getEntryBuffer();
 		const std::string&	getQuitMsg() const;
 
 	private:
@@ -40,12 +39,12 @@
 		std::string	userName_;
 		std::string	realName_;
 		std::string	address_;
+		bool		hasPass_;
 		std::string	entryBuffer_;
 		std::string	exitBuffer_;
+		bool		toDisconnect_;
 		std::string	quitMsg_;
 		bool		isRegistered_;
-		bool		toDisconnect_;
-		bool		hasPass_;
 		bool		capNegotiate_;
 
 		Client();

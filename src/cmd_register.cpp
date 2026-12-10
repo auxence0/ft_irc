@@ -40,6 +40,7 @@ void	cmd_nick(server &serv, Client &client, Message const &msg) {
 
 
 void	cmd_user(server &serv, Client &client, Message const &msg) {
+	(void)serv;
 	if (client.isRegistered())
 		return client.enqueue(ERR_ALREADYREGISTERED(client.getNickname()));
 	if (msg.para.size() < 4)
@@ -50,6 +51,7 @@ void	cmd_user(server &serv, Client &client, Message const &msg) {
 }
 
 void	cmd_cap(server &serv, Client &client, Message const &msg) {
+	(void)serv;
 	if (msg.para.empty() || (msg.para.size() == 1 && msg.para[0] == "REQ"))
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 
@@ -76,8 +78,8 @@ void	cmd_cap(server &serv, Client &client, Message const &msg) {
 		return client.enqueue(ERR_INVALIDCAPCMD(client.getNickname(), msg.para[0]));
 }
 
-
 void	cmd_quit(server &serv, Client &client, Message const &msg) {
+	(void)serv;
 	if (msg.para.empty())
 		client.setQuitMsg("Client Quit");
 	else

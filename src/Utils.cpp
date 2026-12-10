@@ -39,11 +39,3 @@ std::string	trim(std::string const &str) {
 	size_t	end = str.find_last_not_of(" \t\r\n");
 	return (str.substr(start, end - start + 1));
 }
-
-template <typename T>
-std::string	toString(T n) {
-	std::ostringstream	res;
-	res << n;
-	return res.str();
-}
-
