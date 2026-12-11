@@ -3,7 +3,6 @@
 #include <ctime>
 #include <cstdlib>
 #include <string>
-#include <csignal>
 #include <cstring>
 #include <stdexcept>
 #include <sys/socket.h>
@@ -11,24 +10,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include "../inc/Utils.hpp"
-
-
-volatile	sig_atomic_t	g_signal_status = 0;
-
-void	handle_signal(int sig) {
-	(void)sig;
-	g_signal_status = 1;
-}
-
-void	init_signal() {
-	struct sigaction	sig;
-
-	std::memset(&sig, 0, sizeof(sig));
-	sigemptyset(&sig.sa_mask);
-	sig.sa_handler = handle_signal;
-	sig.sa_flags = 0;
-	sigaction(SIGINT, &sig, NULL);
-}
+#include "../inc/Signal.hpp"
 
 void	sendcmd(int fd, std::string msg) {
 	if (msg.empty())
