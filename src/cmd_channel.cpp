@@ -37,7 +37,7 @@ std::string	stringMembers(Channel *channel) {
 
 void	cmd_join(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty()) {
-		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+		serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 		return;
 	}
 	if (msg.para[0] == "0") {
@@ -61,7 +61,7 @@ void	cmd_join(server &serv, Client &client, Message const &msg) {
 		if (i < key.size())
 			tmp = key[i];
 		if (!verifNameChannel(channel[i])) {
-			client.enqueue(ERR_NOSUCHCHANNEL(client.getNickname(),channel[i]));
+			serv.sendTo(client, ERR_NOSUCHCHANNEL(client.getNickname(),channel[i]));
 			continue;
 		}
 		Channel *currentChannel = serv.getChannel(channel[i]);
@@ -74,15 +74,15 @@ void	cmd_join(server &serv, Client &client, Message const &msg) {
 			if (currentChannel->isMember(&client))
 				continue;
 			if (currentChannel->getInviteOnly() && !currentChannel->isInvited(&client)) {
-				client.enqueue(ERR_INVITEONLYCHAN(client.getNickname(), currentChannel->getName()));
+				serv.sendTo(client, ERR_INVITEONLYCHAN(client.getNickname(), currentChannel->getName()));
 				continue;
 			}
 			if(!currentChannel->getKey().empty() && currentChannel->getKey() != tmp) {
-				client.enqueue(ERR_BADCHANNELKEY(client.getNickname(), currentChannel->getName()));
+				serv.sendTo(client, ERR_BADCHANNELKEY(client.getNickname(), currentChannel->getName()));
 				continue;
 			}
 			if (currentChannel->isFull()) {
-				client.enqueue(ERR_CHANNELISFULL(client.getNickname(), currentChannel->getName()));
+				serv.sendTo(client, ERR_CHANNELISFULL(client.getNickname(), currentChannel->getName()));
 				continue;
 			}
 			currentChannel->addMember(&client);
@@ -91,16 +91,16 @@ void	cmd_join(server &serv, Client &client, Message const &msg) {
 		std::string message = ":" + client.getPrefix() + " JOIN " + currentChannel->getName();
 		broadcast(message, currentChannel, NULL);
 		if (!currentChannel->getTopic().empty())
-			client.enqueue(RPL_TOPIC(client.getNickname(), currentChannel->getName(),currentChannel->getTopic()));
+			serv.sendTo(client, RPL_TOPIC(client.getNickname(), currentChannel->getName(),currentChannel->getTopic()));
 		std::string	allMembers = stringMembers(currentChannel);
-		client.enqueue(RPL_NAMREPLY(client.getNickname(), currentChannel->getName(), allMembers));
-		client.enqueue(RPL_ENDOFNAMES(client.getNickname(), currentChannel->getName()));
+		serv.sendTo(client, RPL_NAMREPLY(client.getNickname(), currentChannel->getName(), allMembers));
+		serv.sendTo(client, RPL_ENDOFNAMES(client.getNickname(), currentChannel->getName()));
 	}
 }
 
 void	cmd_part(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty()) {
-		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+		serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 		return;
 	}
 	std::vector<std::string>	channel = split(msg.para[0], ',');
@@ -110,11 +110,11 @@ void	cmd_part(server &serv, Client &client, Message const &msg) {
 	for(std::vector<std::string>::iterator itChannel = channel.begin(); itChannel != channel.end(); itChannel++) {
 		Channel	*currentChannel = serv.getChannel(*itChannel);
 		if (!currentChannel) {
-			client.enqueue(ERR_NOSUCHCHANNEL(client.getNickname(), *itChannel));
+			serv.sendTo(client, ERR_NOSUCHCHANNEL(client.getNickname(), *itChannel));
 			continue;
 		}
 		if (!currentChannel->isMember(&client)) {
-			client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), currentChannel->getName()));
+			serv.sendTo(client, ERR_NOTONCHANNEL(client.getNickname(), currentChannel->getName()));
 			continue;
 		}
 		std::string	message = ":" + client.getPrefix() + " PART " + currentChannel->getName();
@@ -129,27 +129,27 @@ void	cmd_part(server &serv, Client &client, Message const &msg) {
 
 void	cmd_topic(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty()) {
-		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+		serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 		return;
 	}
 	Channel	*channel = serv.getChannel(msg.para[0]);
 	if (!channel) {
-		client.enqueue(ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[0]));
+		serv.sendTo(client, ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[0]));
 		return;
 	}
 	if (!channel->isMember(&client)) {
-		client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
+		serv.sendTo(client, ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
 		return;
 	}
 	if (msg.para.size() == 1) {
 		if (channel->getTopic().empty())
-			client.enqueue(RPL_NOTOPIC(client.getNickname(), channel->getName()));
+			serv.sendTo(client, RPL_NOTOPIC(client.getNickname(), channel->getName()));
 		else
-			client.enqueue(RPL_TOPIC(client.getNickname(), channel->getName(), channel->getTopic()));
+			serv.sendTo(client, RPL_TOPIC(client.getNickname(), channel->getName(), channel->getTopic()));
 	}
 	else if (msg.para.size() >= 2) {
 		if (channel->getTopicLocked() && !channel->isOperator(&client)) {
-			client.enqueue(ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
+			serv.sendTo(client, ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
 			return;
 		}
 		channel->setTopic(msg.para[1], client.getNickname());
@@ -161,8 +161,8 @@ void	cmd_topic(server &serv, Client &client, Message const &msg) {
 void	cmd_names(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty()) {
 		for(std::map<std::string, Channel*>::const_iterator it = serv.getChannels().begin(); it != serv.getChannels().end(); it++)
-			client.enqueue(RPL_NAMREPLY(client.getNickname(), it->second->getName(), stringMembers(it->second)));
-		client.enqueue(RPL_ENDOFNAMES(client.getNickname(), "*"));
+			serv.sendTo(client, RPL_NAMREPLY(client.getNickname(), it->second->getName(), stringMembers(it->second)));
+		serv.sendTo(client, RPL_ENDOFNAMES(client.getNickname(), "*"));
 	}
 	else {
 		std::vector<std::string>	channel = split(msg.para[0], ',');
@@ -170,27 +170,27 @@ void	cmd_names(server &serv, Client &client, Message const &msg) {
 			std::string	nameChannel = channel[i];
 			Channel	*currentChannel = serv.getChannel(channel[i]);
 			if (currentChannel) {
-				client.enqueue(RPL_NAMREPLY(client.getNickname(), currentChannel->getName(), stringMembers(currentChannel)));
+				serv.sendTo(client, RPL_NAMREPLY(client.getNickname(), currentChannel->getName(), stringMembers(currentChannel)));
 				nameChannel = currentChannel->getName();
 			}
-			client.enqueue(RPL_ENDOFNAMES(client.getNickname(),nameChannel));
+			serv.sendTo(client, RPL_ENDOFNAMES(client.getNickname(),nameChannel));
 		}
 	}
 }
 
 void	cmd_list(server &serv, Client &client, Message const &msg) {
-	client.enqueue(RPL_LISTSTART(client.getNickname()));
+	serv.sendTo(client, RPL_LISTSTART(client.getNickname()));
 	if (msg.para.empty()) {
 		for(std::map<std::string, Channel*>::const_iterator it = serv.getChannels().begin(); it != serv.getChannels().end(); it++)
-			client.enqueue(RPL_LIST(client.getNickname(), it->second->getName(), it->second->getMembers().size(), it->second->getTopic()));
+			serv.sendTo(client, RPL_LIST(client.getNickname(), it->second->getName(), it->second->getMembers().size(), it->second->getTopic()));
 	}
 	else {
 		std::vector<std::string>	channel = split(msg.para[0], ',');
 		for(size_t i = 0; i < channel.size(); i++) {
 			Channel	*currentChannel = serv.getChannel(channel[i]);
 			if (currentChannel)
-				client.enqueue(RPL_LIST(client.getNickname(), currentChannel->getName(), currentChannel->getMembers().size(), currentChannel->getTopic()));
+				serv.sendTo(client, RPL_LIST(client.getNickname(), currentChannel->getName(), currentChannel->getMembers().size(), currentChannel->getTopic()));
 		}
 	}
-	client.enqueue(RPL_LISTEND(client.getNickname()));
+	serv.sendTo(client, RPL_LISTEND(client.getNickname()));
 }

@@ -2,20 +2,20 @@
 
 void	cmd_kick(server &serv, Client &client, Message const &msg) {
 	if (msg.para.size() < 2) {
-		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+		serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 		return;
 	}
 	Channel	*channel = serv.getChannel(msg.para[0]);
 	if (!channel) {
-		client.enqueue(ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[0]));
+		serv.sendTo(client, ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[0]));
 		return;
 	}
 	if (!channel->isMember(&client)) {
-		client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
+		serv.sendTo(client, ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
 		return;
 	}
 	if (!channel->isOperator(&client)) {
-		client.enqueue(ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
+		serv.sendTo(client, ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
 		return;
 	}
 	std::string	reasonKick = client.getNickname();
@@ -25,11 +25,11 @@ void	cmd_kick(server &serv, Client &client, Message const &msg) {
 	for(size_t i = 0; i < clients.size(); i++) {
 		Client	*target = serv.getClientNickname(clients[i]);
 		if (!target) {
-			client.enqueue(ERR_NOSUCHNICK(client.getNickname(), clients[i]));
+			serv.sendTo(client, ERR_NOSUCHNICK(client.getNickname(), clients[i]));
 			continue;
 		}
 		if (!channel->isMember(target)) {
-			client.enqueue(ERR_USERNOTINCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
+			serv.sendTo(client, ERR_USERNOTINCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
 			continue;
 		}
 		std::string	message = ":" + client.getPrefix() + " KICK " + channel->getName() + " " + target->getNickname() + " :" + reasonKick;
@@ -44,34 +44,34 @@ void	cmd_kick(server &serv, Client &client, Message const &msg) {
 
 void	cmd_invite(server &serv, Client &client, Message const &msg) {
 	if (msg.para.size() < 2) {
-		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(),msg.command));
+		serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(),msg.command));
 		return;
 	}
 	Channel	*channel = serv.getChannel(msg.para[1]);
 	if (!channel) {
-		client.enqueue(ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[1]));
+		serv.sendTo(client, ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[1]));
 		return;
 	}
 	if (!channel->isMember(&client)) {
-		client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
+		serv.sendTo(client, ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
 		return;
 	}
 	if (channel->getInviteOnly() && !channel->isOperator(&client)) {
-		client.enqueue(ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
+		serv.sendTo(client, ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
 		return;
 	}
 	Client	*target = serv.getClientNickname(msg.para[0]);
 	if (!target) {
-		client.enqueue(ERR_NOSUCHNICK(client.getNickname(), msg.para[0]));
+		serv.sendTo(client, ERR_NOSUCHNICK(client.getNickname(), msg.para[0]));
 		return;
 	}
 	if (channel->isMember(target)) {
-		client.enqueue(ERR_USERONCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
+		serv.sendTo(client, ERR_USERONCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
 		return;
 	}
 	channel->invite(target);
-	client.enqueue(RPL_INVITING(client.getNickname(), target->getNickname(), channel->getName()));
-	target->enqueue(":" + client.getPrefix() + " INVITE " + target->getNickname() + " " + channel->getName());
+	serv.sendTo(client, RPL_INVITING(client.getNickname(), target->getNickname(), channel->getName()));
+	serv.sendTo(*target, ":" + client.getPrefix() + " INVITE " + target->getNickname() + " " + channel->getName());
 }
 
 static std::string	updateMode(bool adding, char mode, char &lastsign) {
@@ -87,7 +87,7 @@ static std::string	updateMode(bool adding, char mode, char &lastsign) {
 
 void	cmd_mode(server &serv, Client &client, Message const &msg) {
 	if (msg.para.empty()) {
-		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+		serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 		return;
 	}
 	if (msg.para[0][0] != '#') {
@@ -96,25 +96,25 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 			return;
 		if(target->getNickname() == client.getNickname())
 			return;
-		client.enqueue(ERR_USERSDONTMATCH(client.getNickname()));
+		serv.sendTo(client, ERR_USERSDONTMATCH(client.getNickname()));
 		return;
 	}
 	Channel	*channel = serv.getChannel(msg.para[0]);
 	if (!channel) {
-		client.enqueue(ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[0]));
+		serv.sendTo(client, ERR_NOSUCHCHANNEL(client.getNickname(), msg.para[0]));
 		return;
 	}
 	if (msg.para.size() == 1) {
-		client.enqueue(RPL_CHANNELMODEIS(client.getNickname(), channel->getName(), channel->getModeString()));
+		serv.sendTo(client, RPL_CHANNELMODEIS(client.getNickname(), channel->getName(), channel->getModeString()));
 		return;
 	}
 	if (msg.para.size() >= 2) {
 		if (!channel->isMember(&client)) {
-			client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
+			serv.sendTo(client, ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
 			return;
 		}
 		if (!channel->isOperator(&client)) {
-			client.enqueue(ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
+			serv.sendTo(client, ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
 			return;
 		}
 		bool	adding = true;
@@ -149,7 +149,7 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 							modes += updateMode(adding, c, lastsign);
 						}
 						else
-							client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+							serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 					}
 					else {
 						channel->setKey("");
@@ -160,18 +160,18 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 					break;
 				case 'o': {
 					if (paramIdx >= msg.para.size()) {
-						client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+						serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 						break;
 					}
 					Client	*target = serv.getClientNickname(msg.para[paramIdx]);
 					std::string	targetName = msg.para[paramIdx];
 					paramIdx++;
 					if (!target) {
-						client.enqueue(ERR_NOSUCHNICK(client.getNickname(), targetName));
+						serv.sendTo(client, ERR_NOSUCHNICK(client.getNickname(), targetName));
 						break;
 					}
 					if (!channel->isMember(target)) {
-						client.enqueue(ERR_USERNOTINCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
+						serv.sendTo(client, ERR_USERNOTINCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
 						break;
 					}
 					if (adding)
@@ -195,7 +195,7 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 							paramIdx++;
 						}
 						else
-							client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+							serv.sendTo(client, ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 					}
 					else {
 						channel->setLimit(0);
@@ -203,7 +203,7 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 					}
 					break;
 				default:
-					client.enqueue(ERR_UNKNOWNMODE(client.getNickname(), std::string(1, msg.para[1][i])));
+					serv.sendTo(client, ERR_UNKNOWNMODE(client.getNickname(), std::string(1, msg.para[1][i])));
 					break;
 			}
 		}
