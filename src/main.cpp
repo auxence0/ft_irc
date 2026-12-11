@@ -1,5 +1,6 @@
 
 # include "../inc/server.hpp"
+# include "../inc/Signal.hpp"
 # include <limits>
 #include <cstdlib>
 
@@ -40,6 +41,7 @@ int	main(int ac, char **av) {
 		std::cerr << "Password is empty\n";
 		return 1;
 	}
+	init_signal();
 	server	serv(std::atoi(av[1]), av[2]);
 	serv.run();
 	return 0;

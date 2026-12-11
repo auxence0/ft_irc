@@ -1,6 +1,7 @@
 # include "../inc/server.hpp"
 # include "../inc/Utils.hpp"
 # include "../inc/Command.hpp"
+# include "../inc/Signal.hpp"
 
 /// @brief initialisation du server
 server::server(int port, const std::string& password): port_(port), password_(password) {
@@ -26,7 +27,15 @@ server::server(int port, const std::string& password): port_(port), password_(pa
 	pollfds_.push_back(servpoll);
 }
 
-server::~server() {}
+server::~server() {
+	for(std::map<std::string, Channel*>::iterator itChannel = channels_.begin(); itChannel != channels_.end(); itChannel++)
+		delete itChannel->second;
+	channels_.clear();
+	for(std::map<int, Client>::iterator itClient = clients_.begin(); itClient != clients_.end(); itClient++)
+		close(itClient->first);
+	if (serverSocket_ >= 0)
+		close(serverSocket_);
+}
 
 /// @brief Creation d'un client venant d'etre ajoute 
 void	server::new_client() {
@@ -251,9 +260,13 @@ void	server::updatePollout() {
 void	server::run() {
 	std::map<int, Client>::iterator it;
 
-	while (1) {
+	while (g_signal_status == 0) {
 		updatePollout();
-		poll(&pollfds_[0], pollfds_.size(), -1);
+		if (poll(&pollfds_[0], pollfds_.size(), -1) < 0) {
+			if (g_signal_status != 0)
+				break;
+			throw std::runtime_error("Error: poll()");
+		}
 		if (pollfds_[0].revents & POLLIN)
 			new_client();
 

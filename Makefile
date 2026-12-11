@@ -18,9 +18,11 @@ SRC = 	src/Channel.cpp\
 		src/main.cpp\
 		src/Replies.cpp\
 		src/server.cpp\
+		src/Signal.cpp\
 		src/Utils.cpp
 
-BONUS_SRC = src/bot.cpp\
+BONUS_SRC = src/Bot.cpp\
+			src/Signal.cpp\
 			src/Utils.cpp
 
 OBJ := $(SRC:src/%.cpp=$(OBJ_DIR)/%.o)
