@@ -32,6 +32,8 @@ class	server {
 		void									disconnectClient();
 		void									enablePollOut(int fd);
 		void									disablePollOut(int fd);
+		void									sendTo(Client &client, const std::string& msg);
+		void									updatePollout();
 
 		private:
 		server( const server& obj );

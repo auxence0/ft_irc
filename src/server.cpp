@@ -136,6 +136,11 @@ Client    *server::getClientNickname(std::string const &nickName) {
     return NULL;
 }
 
+void	server::sendTo(Client& client, const std::string& msg) {
+	client.enqueue(msg);
+	enablePollOut(client.getFD());
+}
+
 void	server::disconnectClient() {
 
 	for (std::set<int>::iterator it = fd_toDisconnect_.begin(); it != fd_toDisconnect_.end(); ++it) {
@@ -233,27 +238,37 @@ void	server::writeData(Client& client) {
 		disablePollOut(client.getFD());
 }
 
+void	server::updatePollout() {
+	for (std::map<int, Client>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
+	    if (!it->second.getExitBuffer().empty())
+	        enablePollOut(it->first);
+	    else
+    	    disablePollOut(it->first);
+		}
+}
+
 /// @brief boucle principal en attente de donnees par poll()
 void	server::run() {
 	std::map<int, Client>::iterator it;
 
 	while (1) {
+		updatePollout();
 		poll(&pollfds_[0], pollfds_.size(), -1);
 		if (pollfds_[0].revents & POLLIN)
 			new_client();
-		
+
 		for (size_t i = 1; i < pollfds_.size(); ++i) {
 			it = clients_.find(pollfds_[i].fd);
 			if (it == clients_.end())
 				continue;
 			if (pollfds_[i].revents & POLLIN)
 				readData(it->second);
-			if (pollfds_[i].revents & POLLOUT)
-
 			if (it->second.isToDisconnect()) {
 				fd_toDisconnect_.insert(it->first);
 				continue;
 			}
+			if (pollfds_[i].revents & POLLOUT)
+				writeData(it->second);
 		}
 
 		if (!fd_toDisconnect_.empty()) {
