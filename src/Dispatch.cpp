@@ -25,12 +25,12 @@ void	dispathCommand(server &serv, Client &client, Message &msg) {
 		return;
 	if (!client.isRegistered() && (msg.command != "PASS" && msg.command != "NICK" && msg.command != "USER" &&
 		msg.command != "CAP" && msg.command != "QUIT")) {
-		serv.sendTo(client, ERR_NOTREGISTERED(client.getNickname()));
+		client.enqueue(ERR_NOTREGISTERED(client.getNickname()));
 		return;
 	}
 	std::map<std::string, CommandHandler>::iterator it = commands.find(msg.command);
 	if (it == commands.end()) {
-		serv.sendTo(client, ERR_UNKNOWNCOMMAND(client.getNickname(), msg.command));
+		client.enqueue(ERR_UNKNOWNCOMMAND(client.getNickname(), msg.command));
 		return;
 	}
 	else

@@ -3,12 +3,12 @@
 static void	handlePrivmsgNotice(server &serv, Client &client, Message const &msg, bool isNotice) {
 	if (msg.para.empty()) {
 		if(!isNotice)
-			serv.sendTo(client, ERR_NORECIPIENT(client.getNickname(), msg.command));
+			client.enqueue(ERR_NORECIPIENT(client.getNickname(), msg.command));
 		return;
 	}
 	if (msg.para.size() < 2 || msg.para[1].empty()) {
 		if(!isNotice)
-			serv.sendTo(client, ERR_NOTEXTTOSEND(client.getNickname()));
+			client.enqueue(ERR_NOTEXTTOSEND(client.getNickname()));
 		return;
 	}
 	std::string	cmd = isNotice ? "NOTICE" : "PRIVMSG";
@@ -20,12 +20,12 @@ static void	handlePrivmsgNotice(server &serv, Client &client, Message const &msg
 			Channel	*currentChannel = serv.getChannel(clients[i]);
 			if (!currentChannel) {
 				if(!isNotice)
-					serv.sendTo(client, ERR_NOSUCHNICK(client.getNickname(), clients[i]));
+					client.enqueue(ERR_NOSUCHNICK(client.getNickname(), clients[i]));
 				continue;
 			}
 			if (!currentChannel->isMember(&client)) {
 				if(!isNotice)
-					serv.sendTo(client, ERR_CANNOTSENDTOCHAN(client.getNickname(), currentChannel->getName()));
+					client.enqueue(ERR_CANNOTSENDTOCHAN(client.getNickname(), currentChannel->getName()));
 				continue;
 			}
 			std::string	message = ":" + client.getPrefix() + " " + cmd + " " + currentChannel->getName() + " :" + msg.para[1];
@@ -35,7 +35,7 @@ static void	handlePrivmsgNotice(server &serv, Client &client, Message const &msg
 			Client	*target = serv.getClientNickname(clients[i]);
 			if (!target) {
 				if(!isNotice)
-					serv.sendTo(client, ERR_NOSUCHNICK(client.getNickname(), clients[i]));
+					client.enqueue(ERR_NOSUCHNICK(client.getNickname(), clients[i]));
 				continue;
 			}
 			target->enqueue(":" + client.getPrefix() + " " + cmd + " " + target->getNickname() + " :" + msg.para[1]);
