@@ -207,9 +207,12 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 					break;
 			}
 		}
-		if (modes.empty()) {
-			std::string	message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + params;
-			broadcast(message, channel, NULL);
-		}
+		std::string	message;
+		if (modes.empty())
+			message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + params;
+		else
+			message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + modes + " " + params;
+		broadcast(message, channel, NULL);
+
 	}
 }
