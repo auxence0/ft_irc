@@ -49,7 +49,7 @@ void	handlePrivmsg(int botSocket, std::string const &line, std::time_t startTime
 		struct std::tm *date = std::localtime(&t);
 		if (!date)
 			return;
-		if (std::strftime(mbstr, sizeof(mbstr), "[%Y%m%d_%H%M%S] ", date))
+		if (std::strftime(mbstr, sizeof(mbstr), "%Y-%m-%d %H-%M-%S ", date))
 			answer = mbstr;
 	}
 	else if (cmd == "!flip") {
