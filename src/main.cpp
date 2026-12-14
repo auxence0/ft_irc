@@ -42,7 +42,12 @@ int	main(int ac, char **av) {
 		return 1;
 	}
 	init_signal();
-	server	serv(std::atoi(av[1]), av[2]);
-	serv.run();
+	try {
+		server	serv(std::atoi(av[1]), av[2]);
+		serv.run();
+	}
+	catch (std::exception& e) {
+		std::cerr << e.what() << "\n";
+	}
 	return 0;
 }
