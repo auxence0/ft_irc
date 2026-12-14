@@ -223,6 +223,10 @@ void	server::readData(Client& client) {
 		std::cerr << "Error: recv failed()\n";
 		return ;
 	}
+	else if (bytes_read == 0) {
+		client.setToDisconnect(true);
+		return ;
+	}
 	std::string&	new_buffer = client.getEntryBuffer();
 	if (bytes_read > 0)
 		new_buffer.append(read_buffer, bytes_read);
