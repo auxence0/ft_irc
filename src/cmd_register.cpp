@@ -61,11 +61,11 @@ void	cmd_cap(server &serv, Client &client, Message const &msg) {
 	client.getNickname() != "" ? nickname = client.getNickname() : nickname = "*";
 
 	if (msg.para[0] == "LS") {
-		client.enqueue(":server CAP " + nickname + " LS:");
+		client.enqueue(":server CAP " + nickname + " LS :");
 		client.setCapNegotiate(true);
 	}
 	else if (msg.para[0] == "LIST") {
-		client.enqueue(":server CAP " + nickname + " LIST:");
+		client.enqueue(":server CAP " + nickname + " LIST :");
 	}
 	else if (msg.para[0] == "REQ") {
 		client.enqueue(":server CAP " + nickname + " NACK :" + para_1);

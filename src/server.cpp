@@ -282,7 +282,7 @@ void	server::run() {
 			it = clients_.find(pollfds_[i].fd);
 			if (it == clients_.end())
 				continue;
-			if (pollfds_[i].revents & POLLIN)
+			if (pollfds_[i].revents & (POLLIN | POLLHUP))
 				readData(it->second);
 			if (it->second.isToDisconnect()) {
 				fd_toDisconnect_.insert(it->first);
