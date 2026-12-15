@@ -1,4 +1,4 @@
-#include "Command.hpp"
+#include "../inc/Command.hpp"
 
 static void	handlePrivmsgNotice(server &serv, Client &client, Message const &msg, bool isNotice) {
 	if (msg.para.empty()) {

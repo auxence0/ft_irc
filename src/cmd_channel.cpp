@@ -1,4 +1,4 @@
-#include "Command.hpp"
+#include "../inc/Command.hpp"
 
 static bool	verifNameChannel(std::string &str) {
 	if (str.empty())
@@ -139,6 +139,10 @@ void	cmd_topic(server &serv, Client &client, Message const &msg) {
 	}
 	if (!channel->isMember(&client)) {
 		client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
+		return;
+	}
+	if (!channel->isOperator(&client)) {
+		client.enqueue(ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
 		return;
 	}
 	if (msg.para.size() == 1) {

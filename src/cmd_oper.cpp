@@ -1,4 +1,4 @@
-#include "Command.hpp"
+#include "../inc/Command.hpp"
 
 void	cmd_kick(server &serv, Client &client, Message const &msg) {
 	if (msg.para.size() < 2) {
@@ -133,12 +133,16 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 					adding = false;
 					break;
 				case 'i':
-					channel->setInviteOnly(adding);
-					modes += updateMode(adding, c, lastsign);
+					if (adding != channel->getInviteOnly()) {
+						channel->setInviteOnly(adding);
+						modes += updateMode(adding, c, lastsign);
+					}
 					break;
 				case 't':
-					channel->setTopicLocked(adding);
-					modes += updateMode(adding, c, lastsign);
+					if (adding != channel->getTopicLocked()) {
+						channel->setTopicLocked(adding);
+						modes += updateMode(adding, c, lastsign);
+					}
 					break;
 				case 'k':
 					if (adding) {
@@ -158,7 +162,8 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 						modes += updateMode(adding, c, lastsign);
 					}
 					break;
-				case 'o': {
+				case 'o':
+				if (adding != channel->isOperator(&client)) {
 					if (paramIdx >= msg.para.size()) {
 						client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 						break;
@@ -180,15 +185,15 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 						channel->demote(target);
 					params += " " + target->getNickname();
 					modes += updateMode(adding, c, lastsign);
-					break;
 				}
+				break;
 				case 'l':
 					if (adding) {
 						if (paramIdx < msg.para.size()) {
 							std::istringstream	iss(msg.para[paramIdx]);
 							long	limit = 0;
-							if ((iss >> limit) && iss.eof() && limit > 0) {
-								channel->setLimit(limit);
+							if ((iss >> limit) && iss.eof() && limit > 0 && static_cast<size_t>(limit) != channel->getLimit()) {
+								channel->setLimit(static_cast<size_t>(limit));
 								params += " " + msg.para[paramIdx];
 								modes += updateMode(adding, c, lastsign);
 							}
@@ -207,11 +212,9 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 					break;
 			}
 		}
-		std::string	message;
 		if (modes.empty())
-			message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + params;
-		else
-			message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + modes + " " + params;
+			return;
+		std::string	message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + modes + " " + params;
 		broadcast(message, channel, NULL);
 
 	}

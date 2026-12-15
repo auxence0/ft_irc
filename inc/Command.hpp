@@ -5,6 +5,7 @@
 #include <map>
 #include <iostream>
 #include <sstream>
+#include <limits>
 
 #include "server.hpp"
 #include "Client.hpp"
