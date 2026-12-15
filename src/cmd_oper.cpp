@@ -162,8 +162,7 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 						modes += updateMode(adding, c, lastsign);
 					}
 					break;
-				case 'o':
-				if (adding != channel->isOperator(&client)) {
+				case 'o': {
 					if (paramIdx >= msg.para.size()) {
 						client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 						break;
@@ -179,12 +178,14 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 						client.enqueue(ERR_USERNOTINCHANNEL(client.getNickname(), target->getNickname(), channel->getName()));
 						break;
 					}
-					if (adding)
-						channel->promote(target);
-					else
-						channel->demote(target);
-					params += " " + target->getNickname();
-					modes += updateMode(adding, c, lastsign);
+					if (adding != channel->isOperator(target)) {
+						if (adding)
+							channel->promote(target);
+						else
+							channel->demote(target);
+						params += " " + target->getNickname();
+						modes += updateMode(adding, c, lastsign);
+					}
 				}
 				break;
 				case 'l':
@@ -216,6 +217,5 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 			return;
 		std::string	message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + modes + " " + params;
 		broadcast(message, channel, NULL);
-
 	}
 }
