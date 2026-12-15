@@ -248,12 +248,15 @@ void	server::readData(Client& client) {
 		new_buffer.append(read_buffer, bytes_read);
 	size_t	find_end_cmd(0);
 	while (!client.isToDisconnect()) {
-		find_end_cmd = new_buffer.find("\r\n");
+		find_end_cmd = new_buffer.find('\n');
 		if (find_end_cmd == std::string::npos)
-			return ;
-		handleCommand(new_buffer.substr(0, find_end_cmd), client);
-		new_buffer.erase(0, find_end_cmd + 2);
-	}
+			return;
+		size_t cmd_size = find_end_cmd;
+		if (cmd_size > 0 && new_buffer[cmd_size - 1] == '\r')
+			--cmd_size;
+		handleCommand(new_buffer.substr(0, cmd_size), client);
+		new_buffer.erase(0, find_end_cmd + 1);
+}
 }
 
 void	server::writeData(Client& client) {
