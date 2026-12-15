@@ -1,4 +1,4 @@
-NAME = ircsrv 
+NAME = ircserv 
 BONUS_NAME = ircbot
 
 CXX = c++
