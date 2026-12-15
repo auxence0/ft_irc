@@ -292,16 +292,20 @@ void	server::run() {
 			throw std::runtime_error("Error: poll()");
 		}
 		if (pollfds_[0].revents & (POLLERR | POLLNVAL | POLLHUP))
-			return ;
+			throw std::runtime_error("Error: server socket failed");
 		else if (pollfds_[0].revents & POLLIN)
 			new_client();
 		for (size_t i = 1; i < pollfds_.size(); ++i) {
 			it = clients_.find(pollfds_[i].fd);
 			if (it == clients_.end())
 				continue;
-			else if (pollfds_[i].revents & (POLLERR | POLLNVAL))
+			if (pollfds_[i].revents & (POLLERR | POLLNVAL))
 				it->second.setToDisconnect(true);
-			else if (pollfds_[i].revents & (POLLIN | POLLHUP))
+			if (it->second.isToDisconnect()) {
+				fd_toDisconnect_.insert(it->first);
+				continue;
+			}
+			if (pollfds_[i].revents & (POLLIN | POLLHUP))
 				readData(it->second);
 			if (it->second.isToDisconnect()) {
 				fd_toDisconnect_.insert(it->first);
@@ -309,6 +313,8 @@ void	server::run() {
 			}
 			if (pollfds_[i].revents & POLLOUT)
 				writeData(it->second);
+			if (it->second.isToDisconnect())
+				fd_toDisconnect_.insert(it->first);
 		}
 
 		if (!fd_toDisconnect_.empty()) {
