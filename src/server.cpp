@@ -16,7 +16,7 @@ server::server(int port, const std::string& password): port_(port), password_(pa
 		close(serverSocket_);
 		throw	std::runtime_error("Error: fcntl() F_GETFL failed");
 	}
-	if (fcntl(serverSocket_, F_SETFL, flags | O_NONBLOCK)) {
+	if (fcntl(serverSocket_, F_SETFL, flags | O_NONBLOCK) == -1) {
 		close(serverSocket_);
 		throw	std::runtime_error("Error: fcntl() F_SETFL failed");
 	}
@@ -58,10 +58,8 @@ void	server::new_client() {
 	socklen_t	len_sock = sizeof(tmp_sock);
 
 	new_client.fd = accept(serverSocket_, (struct sockaddr*)&tmp_sock, &len_sock);
-	if (new_client.fd == -1) {
-		std::cerr << "Error: accept()\n";
+	if (new_client.fd == -1)
 		return ;
-	}
 
 	int	flags = fcntl(new_client.fd, F_GETFL, 0);
 	if (flags == -1) {
@@ -172,11 +170,6 @@ Client    *server::getClientNickname(std::string const &nickName) {
         if (ircTolower(it->second.getNickname()) == ircTolower(nickName))
             return &it->second;
     return NULL;
-}
-
-void	server::sendTo(Client& client, const std::string& msg) {
-	client.enqueue(msg);
-	enablePollOut(client.getFD());
 }
 
 void	server::disconnectClient() {
@@ -298,14 +291,17 @@ void	server::run() {
 				break;
 			throw std::runtime_error("Error: poll()");
 		}
-		if (pollfds_[0].revents & POLLIN)
+		if (pollfds_[0].revents & (POLLERR | POLLNVAL | POLLHUP))
+			return ;
+		else if (pollfds_[0].revents & POLLIN)
 			new_client();
-
 		for (size_t i = 1; i < pollfds_.size(); ++i) {
 			it = clients_.find(pollfds_[i].fd);
 			if (it == clients_.end())
 				continue;
-			if (pollfds_[i].revents & (POLLIN | POLLHUP))
+			else if (pollfds_[i].revents & (POLLERR | POLLNVAL))
+				it->second.setToDisconnect(true);
+			else if (pollfds_[i].revents & (POLLIN | POLLHUP))
 				readData(it->second);
 			if (it->second.isToDisconnect()) {
 				fd_toDisconnect_.insert(it->first);

@@ -71,7 +71,7 @@ void	cmd_invite(server &serv, Client &client, Message const &msg) {
 	}
 	channel->invite(target);
 	client.enqueue(RPL_INVITING(client.getNickname(), target->getNickname(), channel->getName()));
-	serv.sendTo(*target, ":" + client.getPrefix() + " INVITE " + target->getNickname() + " " + channel->getName());
+	target->enqueue(":" + client.getPrefix() + " INVITE " + target->getNickname() + " " + channel->getName());
 }
 
 static std::string	updateMode(bool adding, char mode, char &lastsign) {
