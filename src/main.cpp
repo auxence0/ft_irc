@@ -2,7 +2,8 @@
 # include "../inc/server.hpp"
 # include "../inc/Signal.hpp"
 # include <limits>
-#include <cstdlib>
+# include <cstdlib>
+# include <cerrno>
 
 bool	verif_port(char	*port) {
 	bool	has_int(false);
