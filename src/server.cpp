@@ -11,6 +11,16 @@ server::server(int port, const std::string& password): port_(port), password_(pa
 
 	sockaddr_in	ServerAddr;
 
+	int	flags = fcntl(serverSocket_, F_GETFL, 0);
+	if (flags == -1) {
+		close(serverSocket_);
+		throw	std::runtime_error("Error: fcntl() F_GETFL failed");
+	}
+	if (fcntl(serverSocket_, F_SETFL, flags | O_NONBLOCK)) {
+		close(serverSocket_);
+		throw	std::runtime_error("Error: fcntl() F_SETFL failed");
+	}
+
 	ServerAddr.sin_family = AF_INET;
 	ServerAddr.sin_port = htons(port_);
 	ServerAddr.sin_addr.s_addr = INADDR_ANY;
@@ -48,14 +58,29 @@ void	server::new_client() {
 	socklen_t	len_sock = sizeof(tmp_sock);
 
 	new_client.fd = accept(serverSocket_, (struct sockaddr*)&tmp_sock, &len_sock);
-	new_client.events = POLLIN;
-	new_client.revents = 0;
 	if (new_client.fd == -1) {
 		std::cerr << "Error: accept()\n";
 		return ;
 	}
+
+	int	flags = fcntl(new_client.fd, F_GETFL, 0);
+	if (flags == -1) {
+		std::cerr << "Error: fcntl() F_GETFL failed\n";
+		close(new_client.fd);
+		return ;
+	}
+	if (fcntl(new_client.fd, F_SETFL, flags | O_NONBLOCK) == -1) {
+		std::cerr << "Error: fcntl() F_SETFL failed\n";
+		close(new_client.fd);
+		return ;
+	}
+
+	new_client.events = POLLIN;
+	new_client.revents = 0;
 	pollfds_.push_back(new_client);
-	clients_.insert(std::pair<int, Client>(new_client.fd, Client(new_client.fd, "")));
+	char	ip[INET_ADDRSTRLEN];
+	inet_ntop(AF_INET, &tmp_sock.sin_addr, ip, INET_ADDRSTRLEN);
+	clients_.insert(std::pair<int, Client>(new_client.fd, Client(new_client.fd, ip)));
 }
 
 /// @brief Parse une ligne IRC et transmet la commande au dispatcher
@@ -219,10 +244,8 @@ void	server::disablePollOut(int fd) {
 void	server::readData(Client& client) {
 	char	read_buffer[100];
 	ssize_t	bytes_read = recv(client.getFD(), read_buffer, 100, 0);
-	if (bytes_read == -1) {
-		std::cerr << "Error: recv failed()\n";
+	if (bytes_read == -1)
 		return ;
-	}
 	else if (bytes_read == 0) {
 		client.setToDisconnect(true);
 		return ;
