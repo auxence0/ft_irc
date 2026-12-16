@@ -69,18 +69,12 @@ The bot automatically joins its configured channel after connecting.
 
 ## Instructions
 
-### Requirements
-
-- Linux or macOS.
-- A C++ compiler supporting C++98.
-- `make`.
-
 ### Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/auxence0/ft_irc.git
+git clone repo
 cd ft_irc
 ```
 
@@ -201,28 +195,6 @@ Change the channel topic:
 TOPIC #42 :Welcome to the channel!
 ```
 
-## Project structure
-
-```text
-ft_irc/
-├── inc/              # Header files
-├── src/              # Source files
-│   ├── Channel.cpp
-│   ├── Client.cpp
-│   ├── Dispatch.cpp
-│   ├── Replies.cpp
-│   ├── Signal.cpp
-│   ├── Utils.cpp
-│   ├── server.cpp
-│   ├── cmd_channel.cpp
-│   ├── cmd_message.cpp
-│   ├── cmd_oper.cpp
-│   ├── cmd_register.cpp
-│   ├── main.cpp
-│   └── Bot.cpp
-├── Makefile
-└── README.md
-```
 
 ## Resources
 
@@ -233,22 +205,16 @@ The following resources were used to understand the IRC protocol and implement t
 - [RFC 1459 – Internet Relay Chat Protocol](https://datatracker.ietf.org/doc/html/rfc1459) — Original IRC protocol specification.
 - [RFC 2812 – Internet Relay Chat: Client Protocol](https://datatracker.ietf.org/doc/html/rfc2812) — IRC client commands, messages and replies.
 - [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) — Introduction to TCP sockets and network programming.
-- [Linux manual pages](https://man7.org/linux/man-pages/) — System call documentation, particularly `socket()`, `bind()`, `listen()`, `accept()`, `poll()`, `recv()` and `send()`.
 - [C++ Reference](https://en.cppreference.com/w/cpp.html) — C++ standard library documentation.
 
 ### AI usage
 
-AI tools, including ChatGPT, were used as an assistance tool throughout the development process.
+AI tools, were used as an assistance tool throughout the development process.
 
 Their use was mainly focused on:
 
 - **Learning and understanding:** Explaining networking concepts such as TCP sockets, `poll()`, non-blocking I/O, buffers and the IRC protocol.
-- **Debugging assistance:** Helping understand compiler errors, unexpected behavior and potential implementation issues.
 - **Code review:** Discussing implementation choices, identifying potential edge cases and checking the behavior of IRC commands.
 - **Documentation:** Assisting with the writing and organization of this README.
 
 AI was used as a learning and development aid. The implementation, integration, testing and final validation of the project were carried out by the project team.
-
----
-
-**42 Project — ft_irc**
