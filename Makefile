@@ -51,4 +51,4 @@ fclean: clean
 re: fclean 
 	make all
 
-.Phony: all clean fclean re
+.PHONY: all clean fclean re
