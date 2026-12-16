@@ -19,6 +19,7 @@ void	dispathCommand(server &serv, Client &client, Message &msg) {
 		commands["USER"] = cmd_user;
 		commands["CAP"] = cmd_cap;
 		commands["QUIT"] = cmd_quit;
+		commands["PING"] = cmd_ping;
 	}
 
 	if (msg.command.empty())

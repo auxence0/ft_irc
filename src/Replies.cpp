@@ -72,6 +72,10 @@ std::string	ERR_CANNOTSENDTOCHAN(std::string const &nickname, std::string const 
 	return ":ircserv 404 " + name(nickname) + " " + channel + " :Cannot send to channel";
 }
 
+std::string	ERR_NOORIGIN(std::string const &nickname) {
+	return ":ircserv 409 " + name(nickname) + " :No origin specified";
+}
+
 std::string	ERR_INVALIDCAPCMD(std::string const &nickname, std::string const &cmd) {
 	return ":ircserv 410 " + name(nickname) + " " + cmd + " :Invalid CAP command";
 }

@@ -86,3 +86,13 @@ void	cmd_quit(server &serv, Client &client, Message const &msg) {
 		client.setQuitMsg(msg.para[0]);
 	client.setToDisconnect(true);
 }
+
+void	cmd_ping(server &serv, Client &client, Message const &msg) {
+	(void)serv;
+	if (msg.para.empty()) {
+		client.enqueue(ERR_NOORIGIN(client.getNickname()));
+	}
+	else {
+		client.enqueue(":ircserv PONG server :" + msg.para[0]);
+	}
+}
