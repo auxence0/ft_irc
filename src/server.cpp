@@ -11,12 +11,7 @@ server::server(int port, const std::string& password): port_(port), password_(pa
 
 	sockaddr_in	ServerAddr;
 
-	int	flags = fcntl(serverSocket_, F_GETFL, 0);
-	if (flags == -1) {
-		close(serverSocket_);
-		throw	std::runtime_error("Error: fcntl() F_GETFL failed");
-	}
-	if (fcntl(serverSocket_, F_SETFL, flags | O_NONBLOCK) == -1) {
+	if (fcntl(serverSocket_, F_SETFL, O_NONBLOCK) == -1) {
 		close(serverSocket_);
 		throw	std::runtime_error("Error: fcntl() F_SETFL failed");
 	}
@@ -61,13 +56,7 @@ void	server::new_client() {
 	if (new_client.fd == -1)
 		return ;
 
-	int	flags = fcntl(new_client.fd, F_GETFL, 0);
-	if (flags == -1) {
-		std::cerr << "Error: fcntl() F_GETFL failed\n";
-		close(new_client.fd);
-		return ;
-	}
-	if (fcntl(new_client.fd, F_SETFL, flags | O_NONBLOCK) == -1) {
+	if (fcntl(new_client.fd, F_SETFL, O_NONBLOCK) == -1) {
 		std::cerr << "Error: fcntl() F_SETFL failed\n";
 		close(new_client.fd);
 		return ;
