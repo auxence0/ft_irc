@@ -59,6 +59,12 @@ void	cmd_user(server &serv, Client &client, Message const &msg) {
 		return client.enqueue(ERR_ALREADYREGISTERED(client.getNickname()));
 	if (msg.para.size() < 4)
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+
+	for (size_t i = 0; i < msg.para[0].size(); ++i) {
+		if (std::string(" @").find(msg.para[0][i]) != std::string::npos)
+			return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+	}
+
 	client.setUsername(msg.para[0]);
 	client.setRealname(msg.para[3]);
 	client.checkRegistered();
