@@ -90,7 +90,7 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 		client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 		return;
 	}
-	if (msg.para[0][0] != '#') {
+	if (!msg.para[0].empty() && msg.para[0][0] != '#') {
 		Client	*target = serv.getClientNickname(msg.para[0]);
 		if (!target)
 			return;
