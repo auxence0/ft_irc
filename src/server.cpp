@@ -224,8 +224,8 @@ void	server::disablePollOut(int fd) {
 
 /// @brief Sert a lire les donnees entree et les recuperer via le socket voulu
 void	server::readData(Client& client) {
-	char	read_buffer[100];
-	ssize_t	bytes_read = recv(client.getFD(), read_buffer, 100, 0);
+	char	read_buffer[512];
+	ssize_t	bytes_read = recv(client.getFD(), read_buffer, 512, 0);
 	if (bytes_read == -1)
 		return ;
 	else if (bytes_read == 0) {
