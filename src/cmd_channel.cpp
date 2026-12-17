@@ -141,10 +141,6 @@ void	cmd_topic(server &serv, Client &client, Message const &msg) {
 		client.enqueue(ERR_NOTONCHANNEL(client.getNickname(), channel->getName()));
 		return;
 	}
-	if (!channel->isOperator(&client)) {
-		client.enqueue(ERR_CHANOPRIVSNEEDED(client.getNickname(), channel->getName()));
-		return;
-	}
 	if (msg.para.size() == 1) {
 		if (channel->getTopic().empty())
 			client.enqueue(RPL_NOTOPIC(client.getNickname(), channel->getName()));
