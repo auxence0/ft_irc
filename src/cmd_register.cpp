@@ -15,8 +15,22 @@ void	cmd_pass(server &serv, Client &client, Message const &msg) {
 
 /// @brief Changer le nickname si il n'est pas utilise
 void	cmd_nick(server &serv, Client &client, Message const &msg) {
+	if (msg.para.empty())
+		return client.enqueue(ERR_NONICKNAMEGIVEN(client.getNickname()));
 	if (msg.para.size() != 1)
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
+
+	const std::string& nick = msg.para[0];
+	const std::string special_char = "-[]\\`^{}";
+
+	if (nick.empty() || nick.size() > 9)
+		return client.enqueue(ERR_ERRONEUSNICKNAME(client.getNickname(), msg.para[0]));
+	if (!isalpha(nick[0]) && special_char.find(nick[0]) == std::string::npos)
+		return client.enqueue(ERR_ERRONEUSNICKNAME(client.getNickname(), msg.para[0]));
+	for (size_t i = 1; i < nick.size(); ++i) {
+		if (!isalnum(nick[i]) && special_char.find(nick[i]) == std::string::npos)
+			return client.enqueue(ERR_ERRONEUSNICKNAME(client.getNickname(), msg.para[0]));
+	}
 
 	std::string								nickname = ircTolower(msg.para[0]);
 	bool									has_nickname = false;
