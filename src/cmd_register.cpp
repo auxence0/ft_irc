@@ -21,7 +21,7 @@ void	cmd_nick(server &serv, Client &client, Message const &msg) {
 		return client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 
 	const std::string& nick = msg.para[0];
-	const std::string special_char = "-[]\\`^{}";
+	const std::string special_char = "-[]\\`^{}_|";
 
 	if (nick.empty() || nick.size() > 9)
 		return client.enqueue(ERR_ERRONEUSNICKNAME(client.getNickname(), msg.para[0]));
