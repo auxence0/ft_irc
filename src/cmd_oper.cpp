@@ -156,10 +156,10 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 							client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 					}
 					else {
-						channel->setKey("");
-						if (paramIdx < msg.para.size())
-							paramIdx++;
-						modes += updateMode(adding, c, lastsign);
+						if (!channel->getKey().empty()) {
+							channel->setKey("");
+							modes += updateMode(adding, c, lastsign);
+						}
 					}
 					break;
 				case 'o': {
@@ -204,8 +204,10 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 							client.enqueue(ERR_NEEDMOREPARAMS(client.getNickname(), msg.command));
 					}
 					else {
-						channel->setLimit(0);
-						modes += updateMode(adding, c, lastsign);
+						if (channel->getLimit() != 0) {
+							channel->setLimit(0);
+							modes += updateMode(adding, c, lastsign);
+						}
 					}
 					break;
 				default:
@@ -215,7 +217,7 @@ void	cmd_mode(server &serv, Client &client, Message const &msg) {
 		}
 		if (modes.empty())
 			return;
-		std::string	message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + modes + " " + params;
+		std::string	message = ":" + client.getPrefix() + " MODE " + channel->getName() + " " + modes + params;
 		broadcast(message, channel, NULL);
 	}
 }

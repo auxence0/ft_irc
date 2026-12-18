@@ -11,19 +11,6 @@ std::string	RPL_WELCOME(std::string const &nickname, std::string const &prefix) 
 	return ":ircserv 001 " + name(nickname) + " :Welcome to the IRC Network, " + prefix;
 }
 
-std::string	RPL_YOURHOST(std::string const &nickname) {
-	return ":ircserv 002 " + name(nickname) + " :Your host is ircserv, running version 1.0";
-}
-
-std::string	RPL_CREATED(std::string const &nickname, std::string const &date) {
-	return ":ircserv 003 " + name(nickname) + " :This server was created " + date;
-}
-
-
-std::string	RPL_MYINFO(std::string const &nickname) {
-	return ":ircserv 004 " + name(nickname) + " ircserv 1.0 - itkol";
-}
-
 std::string	RPL_LISTSTART(std::string const &nickname) {
 	return ":ircserv 321 " + name(nickname) + " Channel :Users Name";
 }
